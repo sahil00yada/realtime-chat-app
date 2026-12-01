@@ -32,29 +32,34 @@ app.use(
 app.use("/api/auth", authRoutes);
 app.use("/api/messages", messageRoutes);
 
-// ====== Custom Log Streamer ======
-const OBS_URL = "https://intermuscularly-unpermeated-della.ngrok-free.dev/ingest?service=realtime-chat-app";
+// ====== Optional log streaming to ObsAI ======
+// When OBS_INGEST_URL is set, every console.log/warn/error is also POSTed
+// to that endpoint as { message, level } so ObsAI can analyse it.
+const OBS_URL = process.env.OBS_INGEST_URL;
 
-['log', 'error', 'warn'].forEach((method) => {
-  const original = console[method];
-  console[method] = function (...args) {
-    // 1. Still print to your local terminal / Render logs natively
-    original.apply(console, args);
-    
-    // 2. Stream a copy silently to our Observability Platform!
-    const message = args.map(a => typeof a === 'object' ? JSON.stringify(a) : a).join(' ');
-    
-    fetch(OBS_URL, {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        message: message,
-        level: method === 'log' ? 'info' : method,
-      }),
-    }).catch(() => {}); // ignore network errors so it doesn't crash your app
-  };
-});
-// ===================================
+if (OBS_URL) {
+  ["log", "error", "warn"].forEach((method) => {
+    const original = console[method];
+    console[method] = function (...args) {
+      // Keep normal local / platform logging
+      original.apply(console, args);
+
+      const message = args
+        .map((a) => (typeof a === "object" ? JSON.stringify(a) : a))
+        .join(" ");
+
+      fetch(OBS_URL, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message,
+          level: method === "log" ? "info" : method,
+        }),
+      }).catch(() => {}); // never let log shipping crash the app
+    };
+  });
+}
+// =============================================
 
 
 if (process.env.NODE_ENV === "production") {
