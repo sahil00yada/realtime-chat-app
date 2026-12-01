@@ -2,7 +2,7 @@
 
 A full-stack, real-time 1:1 messaging app built on the MERN stack with Socket.IO. Users sign up, see who's online, and exchange text and image messages that arrive instantly, with no refresh and no polling.
 
-The backend also serves as the instrumented demo service for **[ObsAI](https://github.com/sahil00-dev/obs-ai)**, my AI root-cause-analysis tool: it can stream its logs to an ObsAI ingest endpoint and ships with OpenTelemetry dependencies for tracing.
+The backend also serves as the instrumented demo service for **[ObsAI](https://github.com/sahil00yada/obs-ai)**, my AI root-cause-analysis tool: it can stream its logs to an ObsAI ingest endpoint and ships with OpenTelemetry dependencies for tracing.
 
 ## Features
 
